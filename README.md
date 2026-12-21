@@ -95,3 +95,45 @@ as the project progresses.
 The project is currently lnder development.
 Production limitations will be documented after implementation.
 
+
+## 8. Source Control Workflow
+
+The project uses Git and GitHub for version control and collaborative development.
+
+The source control workflow follows these practices:
+
+- `main` is the primary branch.
+- New development work is carried out on dedicated feature branches.
+- Commit messages follow the Conventional Commits format.
+- Changes are pushed to GitHub through feature branches.
+- Pull Requests are created for review before merging into `main`.
+- Completed and reviewed changes are merged into `main`.
+
+### Branch Naming Convention
+
+Feature branches follow this format:
+
+`feature/<short-description>`
+
+Example:
+
+`feature/source-control-workflow`
+
+### Commit Message Convention
+
+Commit messages follow this structure:
+
+`type: short description`
+
+Example:
+
+`docs: document source control workflow`
+
+### Pull Request Process
+
+1. Create a feature branch.
+2. Implement the required changes.
+3. Commit changes using Conventional Commits.
+4. Push the feature branch to GitHub.
+5. Open a Pull Request against `main`.
+6. Review the changes before merging.
