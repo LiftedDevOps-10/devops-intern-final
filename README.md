@@ -327,3 +327,132 @@ The screenshots cover:
 6. ShellCheck validation.
 7. Executable file permissions.
 8. Git executable permission tracking.
+## Task 3: Containerisation
+
+### Overview
+
+Built a lightweight, production-shaped NGINX Docker image to serve the assessment application.
+
+The container:
+- Uses the pinned `nginx:1.27-alpine` base image.
+- Serves the application on port `8080`.
+- Runs NGINX as a non-root user (`101:101`).
+- Provides a `/healthz` health-check endpoint.
+- Includes a Docker `HEALTHCHECK` instruction.
+- Accepts a `BUILD_SHA` build argument and exposes it in the homepage and HTTP response header.
+- Uses `/tmp` for NGINX temporary files to support non-root execution.
+
+### Build the Docker Image
+
+```bash
+BUILD_SHA=$(git rev-parse --short HEAD)
+
+docker build \
+  --build-arg BUILD_SHA="$BUILD_SHA" \
+  -t lifted-devops-nginx:v1.0 \
+  -f app/Dockerfile app
+```
+
+### Run the Container
+
+```bash
+docker run -d \
+  --name lifted-nginx-assessment \
+  -p 8083:8080 \
+  lifted-devops-nginx:v1.0
+```
+
+### Image Size
+
+Image inspection:
+
+```bash
+docker image inspect lifted-devops-nginx:v1.0 \
+  --format='Image size: {{.Size}} bytes'
+```
+
+Result:
+
+```text
+Image size: 20980069 bytes
+```
+
+Docker image listing reports:
+
+| Measurement | Result |
+|---|---:|
+| Content size | 21 MB |
+| Image size | 20,980,069 bytes |
+| Docker disk usage | 73.7 MB |
+
+The image content size is below the required 60 MB limit. Docker's disk-usage figure includes shared image layers.
+
+### Application Verification
+
+Homepage:
+
+```bash
+curl -i http://localhost:8083/
+```
+
+Expected result:
+- HTTP status: `200 OK`
+- Response header: `X-Build-SHA: 0fc5998`
+- Homepage displays the project title, author, assessment date and build ID.
+
+Health endpoint:
+
+```bash
+curl -i http://localhost:8083/healthz
+```
+
+Expected result:
+
+```text
+HTTP/1.1 200 OK
+X-Build-SHA: 0fc5998
+
+healthy
+```
+
+### Non-Root Execution Verification
+
+```bash
+docker exec lifted-nginx-assessment id
+```
+
+Result:
+
+```text
+uid=101(nginx) gid=101(nginx) groups=101(nginx)
+```
+
+### Container Health Verification
+
+```bash
+docker inspect lifted-nginx-assessment \
+  --format='Container: {{.Name}}{{println}}Status: {{.State.Status}}{{println}}Health: {{.State.Health.Status}}{{println}}User: {{.Config.User}}{{println}}Image: {{.Config.Image}}'
+```
+
+Verified:
+- Container status: `running`
+- Health status: `healthy`
+- Runtime user: `101:101`
+
+### Task 3 Evidence
+
+Screenshots are stored in:
+
+`docs/screenshots/task-3-containerisation/`
+
+Evidence includes:
+1. Application homepage.
+2. Custom NGINX configuration.
+3. Dockerfile.
+4. Successful Docker image build.
+5. Docker image size.
+6. Running container.
+7. Non-root user verification.
+8. Homepage curl response.
+9. Health endpoint curl response.
+10. Container health status.
