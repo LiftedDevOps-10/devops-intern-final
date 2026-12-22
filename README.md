@@ -23,6 +23,7 @@ and centralised log aggregation.
 | Git | Version control |
 | GitHub | Source code management |
 | Linux | Operating environment |
+| Bash | Shell scripting |
 | ShellCheck | Shell script analysis |
 | Docker | Containerisation |
 | NGINX | Web server |
@@ -71,12 +72,28 @@ Consul provides service registration and health monitoring.
 The repository follows the directory structure specified
 in the assessment requirements.
 
+```text
+devops-intern-final/
+├── app/
+├── docs/
+│   └── screenshots/
+│       ├── task-1-source-control/
+│       └── task-2-linux-scripting/
+├── monitoring/
+├── nomad/
+├── scripts/
+│   ├── sysinfo.sh
+│   └── healthcheck.sh
+├── .gitignore
+└── README.md
+```
+
 ## 5. Implementation Progress
 
 - [x] Initial repository setup
 - [x] Project directory structure
 - [x] Git ignore configuration
-- [ ] Linux scripting
+- [x] Linux scripting
 - [ ] Docker containerisation
 - [ ] GitHub Actions CI/CD
 - [ ] Nomad orchestration
@@ -92,9 +109,9 @@ as the project progresses.
 
 ## 7. Known Limitations
 
-The project is currently lnder development.
-Production limitations will be documented after implementation.
+The project is currently under development.
 
+Production limitations will be documented after implementation.
 
 ## 8. Source Control Workflow
 
@@ -137,3 +154,176 @@ Example:
 4. Push the feature branch to GitHub.
 5. Open a Pull Request against `main`.
 6. Review the changes before merging.
+
+## 9. Linux Scripting
+
+Task 2 implements two Bash scripts under the `scripts/` directory.
+
+Both scripts use strict error handling with:
+
+`set -euo pipefail`
+
+### 9.1 System Information Script
+
+**File:** `scripts/sysinfo.sh`
+
+The script collects and displays essential host environment information.
+
+Features:
+
+- Current username and effective UID.
+- Hostname and kernel release.
+- System date in ISO-8601 format.
+- Disk usage in human-readable format.
+- Memory usage.
+- Docker daemon status.
+
+Run the script:
+
+```bash
+./scripts/sysinfo.sh
+```
+
+#### Sample Output
+
+```text
+====================================
+        SYSTEM INFORMATION
+====================================
+Current User: lifted
+Effective UID: 1000
+Hostname: DESKTOP-3D6F54V
+Kernel Release: 6.6.87.2-microsoft-standard-WSL2
+System Date: 2026-12-22T12:40:32+01:00
+
+========== DISK USAGE ==============
+Filesystem      Size  Used Avail Use%
+/dev/sdd       1007G   14G  943G   2%
+
+========== MEMORY USAGE ===========
+Mem:           3.8Gi       1.1Gi       2.3Gi
+Swap:          1.0Gi          0B       1.0Gi
+
+========== DOCKER STATUS ===========
+Docker daemon: RUNNING
+
+====================================
+       SYSTEM REPORT COMPLETE
+====================================
+```
+
+Disk and memory figures may vary depending on the host environment.
+
+### 9.2 Application Healthcheck Script
+
+**File:** `scripts/healthcheck.sh`
+
+The script verifies application availability through an HTTP request.
+
+Features:
+
+- Accepts a target URL as its first argument.
+- Defaults to `http://localhost:8080`.
+- Uses `curl` to issue an HTTP request.
+- Verifies that the HTTP response status is `200`.
+- Returns exit code `0` on success.
+- Returns a non-zero exit code on failure.
+- Prints clear diagnostic messages.
+
+Run with the default URL:
+
+```bash
+./scripts/healthcheck.sh
+```
+
+Run with a custom URL:
+
+```bash
+./scripts/healthcheck.sh http://127.0.0.1:8000
+```
+
+#### Successful Healthcheck Output
+
+```text
+====================================
+        APPLICATION HEALTHCHECK
+====================================
+Target URL: http://127.0.0.1:8000
+SUCCESS: Application is healthy.
+HTTP Status: 200
+```
+
+#### Failed Healthcheck Output
+
+```text
+====================================
+        APPLICATION HEALTHCHECK
+====================================
+Target URL: http://localhost:8080
+FAILURE: Application returned HTTP 403.
+Exit code: 1
+```
+
+### 9.3 Script Validation
+
+Both scripts were analysed using ShellCheck version 0.9.0.
+
+Validation command:
+
+```bash
+shellcheck scripts/sysinfo.sh scripts/healthcheck.sh
+```
+
+Result:
+
+```text
+PASS: Both scripts are ShellCheck-clean.
+```
+
+No ShellCheck errors or warnings were reported.
+
+### 9.4 Executable Permissions
+
+Both scripts were made executable:
+
+```bash
+chmod +x scripts/sysinfo.sh scripts/healthcheck.sh
+```
+
+Git executable permissions were explicitly recorded using:
+
+```bash
+git update-index --chmod=+x scripts/sysinfo.sh scripts/healthcheck.sh
+```
+
+Git verification:
+
+```bash
+git ls-files --stage scripts/
+```
+
+Expected file mode:
+
+```text
+100755 scripts/healthcheck.sh
+100755 scripts/sysinfo.sh
+```
+
+The `100755` mode confirms that Git tracks both scripts as executable.
+
+### 9.5 Evidence Screenshots
+
+Task 2 implementation and validation evidence is stored in:
+
+`docs/screenshots/task-2-linux-scripting/`
+
+The screenshots cover:
+
+1. System information script.
+2. System information execution output.
+3. Application healthcheck script.
+4. Successful HTTP 200 healthcheck.
+5. Failed HTTP healthcheck.
+6. ShellCheck validation.
+7. Executable file permissions.
+8. Git executable permission tracking.
