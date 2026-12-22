@@ -43,3 +43,12 @@ build/
 *.pem
 *.key
 *.crt
+
+# Additional Terraform files
+*.tfvars
+*.tfvars.json
+*.plan
+
+# SSH private keys
+id_rsa
+id_ed25519
