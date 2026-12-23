@@ -1,3 +1,5 @@
+![DevOps CI Pipeline](https://github.com/LiftedDevOps-10/devops-intern-final/actions/workflows/ci.yml/badge.svg?branch=main)
+
 # DevOps Intern Final Assessment
 
 **Author:** Olabisi Lifted
