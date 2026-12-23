@@ -504,3 +504,152 @@ Publishing uses GitHub's built-in `GITHUB_TOKEN` with restricted package permiss
 Screenshots documenting the workflow, successful jobs, GHCR publication, README badge, and final warning-free pipeline are available in:
 
 `docs/screenshots/task-4-continuous-integration/`
+
+## Task 5: Container Orchestration with HashiCorp Nomad
+
+### Overview
+
+Implemented container orchestration using HashiCorp Nomad to deploy and manage the containerized NGINX application.
+
+The application image is retrieved from GitHub Container Registry (GHCR), deployed using the Docker task driver, and monitored through Consul service discovery and HTTP health checks.
+
+### Nomad Job Configuration
+
+Job specification:
+
+`nomad/nginx-app.nomad.hcl`
+
+The configuration includes:
+
+- Service-type Nomad job.
+- One task group with one NGINX task.
+- Docker driver.
+- GHCR image with a parameterized image tag.
+- Dynamic HTTP port allocation mapped to container port `8080`.
+- Consul service registration.
+- HTTP health check on `/healthz`.
+- Restart and rescheduling policies.
+- Rolling deployment configuration with automatic rollback.
+- Five-second shutdown delay.
+
+### Resource Allocation
+
+| Resource | Configuration |
+|---|---|
+| CPU | 100 MHz |
+| Memory | 64 MB |
+| Task count | 1 |
+| Container port | 8080 |
+| Port allocation | Dynamic |
+
+### Deployment Process
+
+The following commands were used to validate and deploy the Nomad job:
+
+**1. Validate the job specification**
+
+```bash
+nomad job validate nomad/nginx-app.nomad.hcl
+```
+
+Result: Job validation successful without warnings.
+
+**2. Generate deployment plan**
+
+```bash
+nomad job plan nomad/nginx-app.nomad.hcl
+```
+
+Result: All tasks successfully allocated.
+
+**3. Deploy the application**
+
+```bash
+nomad job run nomad/nginx-app.nomad.hcl
+```
+
+Result: Deployment completed successfully.
+
+**4. Verify job status**
+
+```bash
+nomad job status nginx-app
+```
+
+Result:
+- Job status: Running.
+- Desired allocations: 1.
+- Running allocations: 1.
+- Healthy allocations: 1.
+- Unhealthy allocations: 0.
+
+**5. Inspect allocation**
+
+```bash
+nomad alloc status 3b822d49
+```
+
+Result:
+- Client status: Running.
+- Deployment health: Healthy.
+- Task status: Running.
+- Restarts: 0.
+- Dynamically allocated host port: 28654.
+
+### Application Health Verification
+
+The application was tested through its dynamically allocated port:
+
+```bash
+curl -i http://127.0.0.1:28654/healthz
+```
+
+Result:
+
+```text
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+healthy
+```
+
+### Consul Service Discovery and Health Monitoring
+
+The NGINX application was successfully registered with Consul.
+
+Verify registered services:
+
+```bash
+consul catalog services
+```
+
+Verify the service health check:
+
+```bash
+curl -s http://127.0.0.1:8500/v1/health/service/nginx-app?pretty
+```
+
+Health-check configuration:
+
+| Setting | Value |
+|---|---|
+| Service | nginx-app |
+| Check name | nginx-health |
+| Check type | HTTP |
+| Endpoint | /healthz |
+| Interval | 10 seconds |
+| Timeout | 2 seconds |
+| Health status | Passing |
+
+Consul returned:
+
+```text
+Status: passing
+HTTP GET http://127.0.0.1:28654/healthz: 200 OK
+Output: healthy
+```
+
+### Task 5 Evidence
+
+Screenshots documenting Nomad client readiness, GHCR image retrieval, job validation, deployment planning, successful deployment, running allocation, application health verification, Consul registration, and passing health checks are available in:
+
+`docs/screenshots/task-5-nomad-orchestration/`
