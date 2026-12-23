@@ -458,3 +458,49 @@ Evidence includes:
 8. Homepage curl response.
 9. Health endpoint curl response.
 10. Container health status.
+
+## Task 4: Continuous Integration (GitHub Actions)
+
+Implemented an automated CI/CD workflow using GitHub Actions to validate, build, test, and publish the containerized NGINX application.
+
+### Workflow Configuration
+
+Workflow file: `.github/workflows/ci.yml`
+
+The pipeline is triggered by:
+- Pushes to the `main` branch.
+- Pull requests targeting the `main` branch.
+
+### Pipeline Jobs
+
+| Job | Description |
+|---|---|
+| Lint | Runs ShellCheck on shell scripts and Hadolint on the Dockerfile. |
+| Build | Builds the Docker image and injects the Git commit SHA as a build argument. |
+| Test | Starts the container, checks readiness, and verifies the health endpoint returns HTTP 200. |
+| Publish | Publishes the image to GitHub Container Registry (GHCR) when changes are pushed to `main`. |
+
+### Container Image Publishing
+
+Published image:
+
+`ghcr.io/lifteddevops-10/devops-intern-final`
+
+Image tags:
+- `latest`
+- Git commit SHA
+
+Publishing uses GitHub's built-in `GITHUB_TOKEN` with restricted package permissions. No long-lived registry credentials are stored in the repository.
+
+### Security and Reliability
+
+- GitHub Actions dependencies use Node.js 24-compatible major versions.
+- Workflow permissions follow the principle of least privilege.
+- Automated linting and container health checks run before publishing.
+- The publish job runs only after the lint, build, and test jobs succeed.
+
+### Evidence
+
+Screenshots documenting the workflow, successful jobs, GHCR publication, README badge, and final warning-free pipeline are available in:
+
+`docs/screenshots/task-4-continuous-integration/`
