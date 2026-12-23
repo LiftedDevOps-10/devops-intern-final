@@ -653,3 +653,52 @@ Output: healthy
 Screenshots documenting Nomad client readiness, GHCR image retrieval, job validation, deployment planning, successful deployment, running allocation, application health verification, Consul registration, and passing health checks are available in:
 
 `docs/screenshots/task-5-nomad-orchestration/`
+
+## Task 6: Log Aggregation with Grafana Loki
+
+Implemented centralized log aggregation for the Nomad-deployed NGINX application using Grafana Loki, Promtail and Grafana.
+
+### Architecture
+
+NGINX → Promtail → Loki → Grafana Explore
+
+### Components
+
+- Grafana Loki 3.5.0 – log storage and querying.
+- Grafana Promtail 3.5.0 – Docker container log collection.
+- Grafana 12.3.0 – log visualization and exploration.
+
+### Features
+
+- Docker JSON log collection from the Nomad NGINX allocation.
+- Custom labels: `job`, `container`, `service`, and `nomad_alloc_id`.
+- Grafana connected to Loki as a data source.
+- LogQL queries for NGINX access logs.
+- Verified HTTP 404 responses using LogQL.
+
+### Example LogQL Queries
+
+Display NGINX logs:
+
+```logql
+{job="nginx"}
+
+Filter missing-page requests:
+{job="nginx"} |= "/missing-page"
+
+Filter HTTP 404 responses:
+{job="nginx"} |= " 404 "
+
+Start Monitoring Stack
+docker compose -f monitoring/docker-compose.yaml up -d
+
+Access Services
+- Grafana: http://localhost:3000
+- Loki: http://localhost:3100
+- Promtail: http://localhost:9080
+Configuration Files
+See the monitoring/ directory for Docker Compose, Loki and Promtail configuration.
+
+See [Loki Setup Documentation](monitoring/loki_setup.md) for detailed setup instructions, verification results and troubleshooting.
+Screenshots
+Evidence is available in docs/screenshots/task-6-log-aggregation/.
