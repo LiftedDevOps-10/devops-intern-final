@@ -1,12 +1,12 @@
-![DevOps CI Pipeline](https://github.com/LiftedDevOps-10/devops-intern-final/actions/workflows/ci.yml/badge.svg?branch=main)
-
 # DevOps Intern Final Assessment
+
+[![CI Pipeline](https://github.com/LiftedDevOps-10/devops-intern-final/actions/workflows/ci.yml/badge.svg)](https://github.com/LiftedDevOps-10/devops-intern-final/actions/workflows/ci.yml)
 
 **Author:** Olabisi Lifted
 
-**Submission Date:** 21 December 2026
+**Submission Date:** 24 December 2026
 
-**Project Status:** Implementation in Progress
+**Project Status:** Implementation Complete — Documentation and Final Review in Progress
 
 ## 1. Project Overview
 
@@ -37,58 +37,99 @@ and centralised log aggregation.
 | Promtail | Log collection |
 | Grafana | Log visualisation |
 
+## Prerequisites
+
+The following tools were used to build, validate, and run this project.
+
+| Tool | Tested Version | Purpose |
+|---|---|---|
+| Git | Installed version | Version control |
+| Docker | 29.7.2 | Container build and execution |
+| HashiCorp Nomad | 2.1.1 | Container orchestration |
+| HashiCorp Consul | 2.1.1 | Service discovery and health monitoring |
+| ShellCheck | 0.9.0 | Bash script validation |
+| GitHub Account | Active account | Source control and CI pipeline |
+| Docker Compose | Docker Compose plugin | Monitoring stack deployment |
+
+### Additional Requirements
+
+- Ubuntu or another compatible Linux environment.
+- Internet connectivity for downloading container images.
+- A GitHub account with access to the project repository.
+- A GitHub Container Registry account or access token if pulling private images.
+- Appropriate Docker permissions.
+- Configured monitoring environment variables using `monitoring/.env.example` as a template.
+
 ## 3. Project Architecture
 
-The application follows this deployment workflow:
+The project implements an end-to-end DevOps pipeline connecting source control, continuous integration, container publishing, workload orchestration, service discovery, and centralized monitoring.
 
-Developer
-   |
-   v
-GitHub Repository
-   |
-   v
-GitHub Actions
-   |
-   v
-GitHub Container Registry
-   |
-   v
-HashiCorp Nomad
-   |
-   v
-NGINX Application
-   |
-   v
-Promtail
-   |
-   v
-Grafana Loki
-   |
-   v
-Grafana
+### Deployment Pipeline
 
-Consul provides service registration and health monitoring.
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub Repository]
+    B --> C[GitHub Actions CI Pipeline]
+    C --> D[Lint, Build and Test]
+    D --> E[GitHub Container Registry]
+    E --> F[HashiCorp Nomad]
+    F --> G[NGINX Application]
+
+    F <--> H[HashiCorp Consul]
+
+    G --> I[Promtail]
+    I --> J[Grafana Loki]
+    J --> K[Grafana Dashboard]
+```
+
+### Component Responsibilities
+
+- **GitHub:** Source code management and version control.
+- **GitHub Actions:** Automated linting, image building, testing, and publishing.
+- **GHCR:** Stores the container image.
+- **Nomad:** Schedules and manages the NGINX container.
+- **Consul:** Provides service registration and health monitoring.
+- **Promtail:** Collects Docker container logs.
+- **Loki:** Stores and indexes application logs.
+- **Grafana:** Provides log exploration and visualization.
 
 ## 4. Repository Structure
 
-The repository follows the directory structure specified
-in the assessment requirements.
+The repository is organized into application files, CI automation, container orchestration, monitoring configuration, Linux scripts, and assessment evidence.
 
 ```text
 devops-intern-final/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── app/
+│   ├── Dockerfile
+│   ├── index.html
+│   └── nginx.conf
 ├── docs/
 │   └── screenshots/
 │       ├── task-1-source-control/
-│       └── task-2-linux-scripting/
+│       ├── task-2-linux-scripting/
+│       ├── task-3-containerisation/
+│       ├── task-4-continuous-integration/
+│       ├── task-5-nomad-orchestration/
+│       └── task-6-log-aggregation/
 ├── monitoring/
+│   ├── .env.example
+│   ├── docker-compose.yaml
+│   ├── loki-config.yaml
+│   ├── loki_setup.md
+│   └── promtail-config.yaml
 ├── nomad/
+│   └── nginx-app.nomad.hcl
 ├── scripts/
-│   ├── sysinfo.sh
-│   └── healthcheck.sh
+│   ├── healthcheck.sh
+│   └── sysinfo.sh
 ├── .gitignore
 └── README.md
 ```
+
+The actual `monitoring/.env` file is excluded from version control to protect sensitive configuration values.
 
 ## 5. Implementation Progress
 
@@ -96,24 +137,56 @@ devops-intern-final/
 - [x] Project directory structure
 - [x] Git ignore configuration
 - [x] Linux scripting
-- [ ] Docker containerisation
-- [ ] GitHub Actions CI/CD
-- [ ] Nomad orchestration
-- [ ] Consul service discovery
-- [ ] Loki log aggregation
-- [ ] Grafana visualisation
+- [x] Docker containerisation
+- [x] GitHub Actions CI/CD
+- [x] Nomad orchestration
+- [x] Consul service discovery
+- [x] Loki log aggregation
+- [x] Grafana visualisation
 - [ ] Final documentation and release
 
 ## 6. Troubleshooting
 
-Implementation issues and their resolutions will be documented
-as the project progresses.
+The following issues were encountered during implementation and resolved.
+
+### 6.1 GitHub Authentication Failure
+
+**Problem:** Git operations failed with an authentication error:
+
+`Invalid username or token. Password authentication is not supported for Git operations.`
+
+**Resolution:** GitHub authentication was corrected using a valid Personal Access Token. Subsequent push and pull operations completed successfully.
+
+### 6.2 Grafana Displayed No Log Entries
+
+**Problem:** Grafana Explore initially displayed no available NGINX log entries.
+
+**Resolution:** The NGINX application was used to generate a test request, including a 404 response. Promtail collected the Docker container logs, and Loki successfully ingested them. LogQL queries were then used to verify the entries in Grafana.
+
+### 6.3 Promtail Log Access
+
+**Problem:** Promtail required appropriate permissions to read Docker container log files.
+
+**Resolution:** The Promtail container was configured with the necessary permissions and access to the Docker log directory. Log collection was subsequently verified through Loki.
 
 ## 7. Known Limitations
 
-The project is currently under development.
+Although the assessment demonstrates an end-to-end DevOps workflow, some aspects are intended for learning and demonstration rather than production deployment.
 
-Production limitations will be documented after implementation.
+- **Single-node environment:** Nomad and Consul run in a development environment rather than a highly available cluster.
+- **Local monitoring:** Grafana and Loki are deployed locally using Docker Compose.
+- **Security hardening:** Production-grade TLS, centralized secrets management, and comprehensive access controls require further implementation.
+- **Monitoring and alerting:** Log aggregation is implemented, but advanced alerting and automated incident response are not included.
+- **Infrastructure resilience:** High availability, automated backups, and disaster recovery are outside the current implementation scope.
+
+### Future Improvements
+
+- Deploy a multi-node Nomad and Consul cluster.
+- Introduce HTTPS and stronger security controls.
+- Implement automated monitoring alerts.
+- Add infrastructure backup and recovery procedures.
+- Explore cloud-based deployment and scaling.
+
 
 ## 8. Source Control Workflow
 
@@ -140,7 +213,7 @@ Example:
 
 ### Commit Message Convention
 
-Commit messages follow this structure:
+Commit messages generally follow the Conventional Commits format, using prefixes such as `feat:`, `ci:`, and `docs:`. Descriptive commit messages are also used where appropriate.
 
 `type: short description`
 
@@ -156,6 +229,38 @@ Example:
 4. Push the feature branch to GitHub.
 5. Open a Pull Request against `main`.
 6. Review the changes before merging.
+
+### Task 1 Evidence Screenshots
+
+The following screenshots provide evidence of repository setup, Git configuration, version control operations, and successful Pull Request integration.
+
+**1. GitHub Repository**
+
+![GitHub Repository](docs/screenshots/task-1-source-control/01-github-repository.png)
+
+**2. Project Structure**
+
+![Project Structure](docs/screenshots/task-1-source-control/02-project-structure.png)
+
+**3. Git Ignore Configuration**
+
+![Git Ignore](docs/screenshots/task-1-source-control/03-gitignore.png)
+
+**4. Initial Commit**
+
+![Initial Commit](docs/screenshots/task-1-source-control/04-initial-commit.png)
+
+**5. GitHub Upload Confirmation**
+
+![GitHub Upload](docs/screenshots/task-1-source-control/05-github-upload-confirmation.png)
+
+**6. Merged Pull Request**
+
+![Merged Pull Request](docs/screenshots/task-1-source-control/06-pull-request-merged.png)
+
+**7. Git Merge History**
+
+![Git Merge History](docs/screenshots/task-1-source-control/07-git-merge-history.png)
 
 ## 9. Linux Scripting
 
@@ -315,20 +420,40 @@ The `100755` mode confirms that Git tracks both scripts as executable.
 
 ### 9.5 Evidence Screenshots
 
-Task 2 implementation and validation evidence is stored in:
+The following screenshots demonstrate the implementation, execution, validation, and Git permission tracking of both Linux Bash scripts.
 
-`docs/screenshots/task-2-linux-scripting/`
+**1. System Information Script**
 
-The screenshots cover:
+![System Information Script](docs/screenshots/task-2-linux-scripting/01-sysinfo-script.png)
 
-1. System information script.
-2. System information execution output.
-3. Application healthcheck script.
-4. Successful HTTP 200 healthcheck.
-5. Failed HTTP healthcheck.
-6. ShellCheck validation.
-7. Executable file permissions.
-8. Git executable permission tracking.
+**2. System Information Execution Output**
+
+![System Information Output](docs/screenshots/task-2-linux-scripting/02-sysinfo-output.png)
+
+**3. Application Healthcheck Script**
+
+![Healthcheck Script](docs/screenshots/task-2-linux-scripting/03-healthcheck-script.png)
+
+**4. Successful Healthcheck**
+
+![Successful Healthcheck](docs/screenshots/task-2-linux-scripting/04-healthcheck-success.png)
+
+**5. Failed Healthcheck**
+
+![Failed Healthcheck](docs/screenshots/task-2-linux-scripting/05-healthcheck-failure.png)
+
+**6. ShellCheck Validation**
+
+![ShellCheck Results](docs/screenshots/task-2-linux-scripting/06-shellcheck-results.png)
+
+**7. Executable Permissions**
+
+![Executable Permissions](docs/screenshots/task-2-linux-scripting/07-executable-permissions.png)
+
+**8. Git Executable Permission Tracking**
+
+![Git Executable Tracking](docs/screenshots/task-2-linux-scripting/08-git-executable-tracking.png)
+
 ## Task 3: Containerisation
 
 ### Overview
@@ -443,21 +568,47 @@ Verified:
 
 ### Task 3 Evidence
 
-Screenshots are stored in:
+The following screenshots demonstrate the Docker image build, container execution, application accessibility, security configuration, and health verification.
 
-`docs/screenshots/task-3-containerisation/`
+**1. Application Homepage**
 
-Evidence includes:
-1. Application homepage.
-2. Custom NGINX configuration.
-3. Dockerfile.
-4. Successful Docker image build.
-5. Docker image size.
-6. Running container.
-7. Non-root user verification.
-8. Homepage curl response.
-9. Health endpoint curl response.
-10. Container health status.
+![Application Homepage](docs/screenshots/task-3-containerisation/01-application-homepage.png)
+
+**2. Custom NGINX Configuration**
+
+![NGINX Configuration](docs/screenshots/task-3-containerisation/02-nginx-configuration.png)
+
+**3. Dockerfile**
+
+![Dockerfile](docs/screenshots/task-3-containerisation/03-dockerfile.png)
+
+**4. Successful Docker Image Build**
+
+![Docker Build](docs/screenshots/task-3-containerisation/04-docker-build-success.png)
+
+**5. Docker Image Size**
+
+![Docker Image Size](docs/screenshots/task-3-containerisation/05-docker-image-size.png)
+
+**6. Running Container**
+
+![Running Container](docs/screenshots/task-3-containerisation/06-container-running.png)
+
+**7. Non-Root User Verification**
+
+![Non-Root User](docs/screenshots/task-3-containerisation/07-non-root-user.png)
+
+**8. Homepage HTTP Response**
+
+![Homepage Curl](docs/screenshots/task-3-containerisation/08-homepage-curl.png)
+
+**9. Health Endpoint HTTP Response**
+
+![Healthcheck Curl](docs/screenshots/task-3-containerisation/09-healthcheck-curl.png)
+
+**10. Container Health Status**
+
+![Container Health](docs/screenshots/task-3-containerisation/10-container-health-status.png)
 
 ## Task 4: Continuous Integration (GitHub Actions)
 
@@ -501,9 +652,47 @@ Publishing uses GitHub's built-in `GITHUB_TOKEN` with restricted package permiss
 
 ### Evidence
 
-Screenshots documenting the workflow, successful jobs, GHCR publication, README badge, and final warning-free pipeline are available in:
+The following screenshots demonstrate the GitHub Actions workflow, successful validation jobs, container testing, GHCR publication, and final CI pipeline status.
 
-`docs/screenshots/task-4-continuous-integration/`
+**1. GitHub Actions Workflow**
+
+![GitHub Actions Workflow](docs/screenshots/task-4-continuous-integration/01-github-actions-workflow.png)
+
+**2. ShellCheck Lint Success**
+
+![ShellCheck Success](docs/screenshots/task-4-continuous-integration/02-shellcheck-lint-success.png)
+
+**3. Hadolint Validation Success**
+
+![Hadolint Success](docs/screenshots/task-4-continuous-integration/03-hadolint-success.png)
+
+**4. Docker Build Job Success**
+
+![Docker Build](docs/screenshots/task-4-continuous-integration/04-docker-build-image-job-success.png)
+
+**5. Container Test Success**
+
+![Container Test](docs/screenshots/task-4-continuous-integration/05-test-container-success.png)
+
+**6. Green GitHub Actions Pipeline**
+
+![Green Pipeline](docs/screenshots/task-4-continuous-integration/06-github-actions-pipeline-green.png)
+
+**7. GHCR Publish Job Success**
+
+![GHCR Publish](docs/screenshots/task-4-continuous-integration/07-ghcr-publish-job-success.png)
+
+**8. Published Container Images**
+
+![GHCR Images](docs/screenshots/task-4-continuous-integration/08-ghcr-published-images.png)
+
+**9. README Workflow Badge**
+
+![README CI Badge](docs/screenshots/task-4-continuous-integration/09-readme-workflow-badge.png)
+
+**10. Final Warning-Free Pipeline**
+
+![Warning-Free Pipeline](docs/screenshots/task-4-continuous-integration/10-final-pipeline-no-warnings.png)
 
 ## Task 5: Container Orchestration with HashiCorp Nomad
 
@@ -650,9 +839,43 @@ Output: healthy
 
 ### Task 5 Evidence
 
-Screenshots documenting Nomad client readiness, GHCR image retrieval, job validation, deployment planning, successful deployment, running allocation, application health verification, Consul registration, and passing health checks are available in:
+The following screenshots demonstrate Nomad client readiness, container image retrieval, job validation, deployment, application health verification, and Consul service discovery.
 
-`docs/screenshots/task-5-nomad-orchestration/`
+**1. Nomad Client Node Ready**
+
+![Nomad Client](docs/screenshots/task-5-nomad-orchestration/01-nomad-client-node-ready.png)
+
+**2. GHCR Image Pulled**
+
+![GHCR Image](docs/screenshots/task-5-nomad-orchestration/02-ghcr-image-pulled.png)
+
+**3. Nomad Job Plan**
+
+![Nomad Job Plan](docs/screenshots/task-5-nomad-orchestration/03-nomad-job-plan.png)
+
+**4. Successful Nomad Deployment**
+
+![Nomad Deployment](docs/screenshots/task-5-nomad-orchestration/04-nomad-deployment-success.png)
+
+**5. Nomad Job Running**
+
+![Nomad Job Status](docs/screenshots/task-5-nomad-orchestration/05-nomad-job-status-running.png)
+
+**6. Healthy Nomad Allocation**
+
+![Nomad Allocation](docs/screenshots/task-5-nomad-orchestration/06-nomad-allocation-healthy.png)
+
+**7. NGINX HTTP Health Check**
+
+![NGINX Health Check](docs/screenshots/task-5-nomad-orchestration/07-nginx-health-check-200.png)
+
+**8. Consul Service Registration**
+
+![Consul Service](docs/screenshots/task-5-nomad-orchestration/08-consul-service-registration.png)
+
+**9. Consul Health Check Passing**
+
+![Consul Health Check](docs/screenshots/task-5-nomad-orchestration/09-consul-health-check-passing.png)
 
 ## Task 6: Log Aggregation with Grafana Loki
 
@@ -678,27 +901,134 @@ NGINX → Promtail → Loki → Grafana Explore
 
 ### Example LogQL Queries
 
-Display NGINX logs:
+**Display NGINX logs:**
 
 ```logql
 {job="nginx"}
+```
 
-Filter missing-page requests:
+**Filter missing-page requests:**
+
+```logql
 {job="nginx"} |= "/missing-page"
+```
 
-Filter HTTP 404 responses:
+**Filter HTTP 404 responses:**
+
+```logql
 {job="nginx"} |= " 404 "
+```
 
-Start Monitoring Stack
+### Start Monitoring Stack
+
+```bash
 docker compose -f monitoring/docker-compose.yaml up -d
+```
 
-Access Services
-- Grafana: http://localhost:3000
-- Loki: http://localhost:3100
-- Promtail: http://localhost:9080
-Configuration Files
-See the monitoring/ directory for Docker Compose, Loki and Promtail configuration.
+### Access Monitoring Services
 
-See [Loki Setup Documentation](monitoring/loki_setup.md) for detailed setup instructions, verification results and troubleshooting.
-Screenshots
-Evidence is available in docs/screenshots/task-6-log-aggregation/.
+- Grafana: `http://localhost:3000`
+- Loki: `http://localhost:3100`
+- Promtail: `http://localhost:9080`
+
+### Configuration Files
+
+See the `monitoring/` directory for Docker Compose, Loki, and Promtail configuration files.
+
+See [Loki Setup Documentation](monitoring/loki_setup.md) for detailed setup instructions, verification results, and troubleshooting.
+
+### Monitoring Stack Quick Start
+
+The monitoring stack uses Docker Compose to run Grafana, Loki, and Promtail.
+
+#### Prerequisites
+
+- Docker Engine
+- Docker Compose plugin
+- Access to Docker container logs
+
+#### 1. Configure Environment Variables
+
+From the repository root, create the monitoring environment file:
+
+```bash
+cp monitoring/.env.example monitoring/.env
+```
+
+Edit `monitoring/.env` and set a secure value for:
+
+```env
+GRAFANA_ADMIN_PASSWORD=your_secure_password
+```
+
+The `.env` file contains local credentials and must not be committed to Git.
+
+#### 2. Start the Monitoring Stack
+
+Run:
+
+```bash
+docker compose -f monitoring/docker-compose.yaml up -d
+```
+
+#### 3. Verify the Services
+
+Check that the containers are running:
+
+```bash
+docker compose -f monitoring/docker-compose.yaml ps
+```
+
+#### 4. Access the Monitoring Interfaces
+
+| Service | URL | Purpose |
+|---|---|---|
+| Grafana | http://localhost:3000 | Log exploration and visualization |
+| Loki | http://localhost:3100 | Log storage and querying |
+| Promtail | http://localhost:9080 | Log collection |
+
+Grafana login:
+- Username: `admin`
+- Password: The value configured in `monitoring/.env`.
+
+#### 5. Stop the Monitoring Stack
+
+To stop the services while preserving their named volumes:
+
+```bash
+docker compose -f monitoring/docker-compose.yaml down
+```
+
+The named volumes preserve monitoring data between normal shutdowns and restarts.
+
+### Task 6 Evidence Screenshots
+
+The following screenshots demonstrate monitoring deployment, log collection, Grafana configuration, and successful LogQL queries.
+
+**1. Monitoring Directory**
+
+![Monitoring Directory](docs/screenshots/task-6-log-aggregation/01-monitoring-directory.png)
+
+**2. Monitoring Stack Running**
+
+![Monitoring Stack](docs/screenshots/task-6-log-aggregation/02-monitoring-stack-running.png)
+
+**3. Promtail Logs Scraped**
+
+![Promtail Logs](docs/screenshots/task-6-log-aggregation/03-promtail-logs-scraped.png)
+
+**4. Grafana Loki Data Source**
+
+![Grafana Loki Data Source](docs/screenshots/task-6-log-aggregation/04-grafana-loki-datasource.png)
+
+**5. NGINX 404 Request Generated**
+
+![NGINX 404 Request](docs/screenshots/task-6-log-aggregation/05-nginx-404-generated.png)
+
+**6. Grafana Explore NGINX Logs**
+
+![Grafana Explore](docs/screenshots/task-6-log-aggregation/06-grafana-explore-nginx-logs.png)
+
+**7. LogQL Non-200 Response Query**
+
+![LogQL Query](docs/screenshots/task-6-log-aggregation/07-logql-non-200-query.png)
